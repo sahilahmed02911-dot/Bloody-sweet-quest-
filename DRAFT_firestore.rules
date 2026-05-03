@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidGeneration(data) {
+      return data.userId == request.auth.uid &&
+             data.generatorId is string && data.generatorId.size() <= 50 &&
+             data.inputs is list && data.inputs.size() <= 10 &&
+             data.output is string && data.output.size() <= 100000 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.createdAt == request.time;
+    }
+
+    match /generations/{generationId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && isOwner(resource.data.userId);
+      
+      allow create: if isSignedIn() && 
+                      isValidId(generationId) && 
+                      isValidGeneration(incoming()) &&
+                      incoming().keys().hasAll(['userId', 'generatorId', 'inputs', 'output', 'title', 'createdAt']) &&
+                      incoming().keys().size() == 6;
+
+      allow delete: if isSignedIn() && isOwner(existing().userId);
+      
+      // Updates are not allowed for this app (generations are immutable history)
+      allow update: if false;
+    }
+  }
+}

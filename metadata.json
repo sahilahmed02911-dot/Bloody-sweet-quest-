@@ -1,0 +1,6 @@
+{
+  "name": "GameCraft AI",
+  "description": "An AI-powered creative engine for gamers, dungeon masters, and developers. Generate backstories, quests, lore, and tactics using specialized prompt engineering.",
+  "requestFramePermissions": ["fullscreen"],
+  "majorCapabilities": []
+}

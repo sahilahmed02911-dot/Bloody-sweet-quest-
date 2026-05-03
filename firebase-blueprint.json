@@ -1,0 +1,24 @@
+{
+  "entities": {
+    "SavedGeneration": {
+      "title": "Saved Generation",
+      "description": "A gaming generation result saved by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the owner." },
+        "generatorId": { "type": "string", "description": "Type of generator (e.g., backstory)." },
+        "inputs": { "type": "array", "items": { "type": "string" }, "description": "List of inputs provided." },
+        "output": { "type": "string", "description": "The generated markdown content." },
+        "title": { "type": "string", "description": "A short title for the generation." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp." }
+      },
+      "required": ["userId", "generatorId", "inputs", "output", "title", "createdAt"]
+    }
+  },
+  "firestore": {
+    "generations/{generationId}": {
+      "schema": "SavedGeneration",
+      "description": "History of generated gaming content."
+    }
+  }
+}
